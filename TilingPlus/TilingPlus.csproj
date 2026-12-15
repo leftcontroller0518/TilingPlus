@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>TilingPlus</AssemblyName>
+    <RootNamespace>TilingPlus</RootNamespace>
+    <OutputPath>$(YMM4DirPath)user\plugin\TilingPlus\</OutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Shaders\TilingGridFast.cso" />
+  </ItemGroup>
+
+  <!-- ビルド前に HLSL シェーダーを自動コンパイル (Windows SDK fxc.exe) -->
+  <Target Name="CompileHLSL" BeforeTargets="BeforeBuild">
+    <PropertyGroup>
+      <FxcExe Condition="Exists('C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\fxc.exe')">C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\fxc.exe</FxcExe>
+      <FxcExe Condition="'$(FxcExe)' == '' And Exists('C:\Program Files (x86)\Windows Kits\10\bin\10.0.22621.0\x64\fxc.exe')">C:\Program Files (x86)\Windows Kits\10\bin\10.0.22621.0\x64\fxc.exe</FxcExe>
+      <FxcInclude Condition="Exists('C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um')">C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um</FxcInclude>
+      <FxcInclude Condition="'$(FxcInclude)' == '' And Exists('C:\Program Files (x86)\Windows Kits\10\Include\10.0.22621.0\um')">C:\Program Files (x86)\Windows Kits\10\Include\10.0.22621.0\um</FxcInclude>
+    </PropertyGroup>
+    <Exec Condition="'$(FxcExe)' != ''" Command="&quot;$(FxcExe)&quot; /nologo /T ps_4_0 /E main /O3 /I &quot;$(FxcInclude)&quot; /Fo &quot;$(MSBuildThisFileDirectory)Shaders\TilingGridFast.cso&quot; &quot;$(MSBuildThisFileDirectory)Shaders\TilingGridFast.hlsl&quot;" />
+  </Target>
+
+</Project>
