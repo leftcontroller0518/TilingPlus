@@ -1,7 +1,7 @@
 # 敷き詰めプラス (TilingPlus)
 [![Apache2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![.NET: 10 / 11](https://img.shields.io/badge/.NET-10.0%20%2F%2011.0-blue.svg)](https://dotnet.microsoft.com/)
-[![YMM4](https://img.shields.io/badge/YMM4-v4.47%2B-green.svg)](https://manjubox.net/ymm4/)
+[![YMM4](https://img.shields.io/badge/YMM4-v4.58%2B-green.svg)](https://manjubox.net/ymm4/)
 [![Downloads](https://img.shields.io/github/downloads/leftcontroller0518/TilingPlus/total)](https://github.com/leftcontroller0518/TilingPlus/releases/latest)
 
 YukkuriMovieMaker4（YMM4）用の多機能 3D 配列・敷き詰め映像エフェクトプラグインです。  
