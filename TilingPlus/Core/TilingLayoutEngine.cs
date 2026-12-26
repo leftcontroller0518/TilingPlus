@@ -288,11 +288,11 @@ internal static class TilingLayoutEngine
     private static void EmitScatter(in TilingFrameParams p, in EvalContext ctx, List<InstanceTransform> output)
     {
         int count = Math.Clamp(p.ScatterCount, 1, MaxInstances);
-        uint seed = (uint)p.ScatterSeed ^ 0x9E3779B9u;
+        ulong baseSeed = MixSeed((uint)p.ScatterSeed, 0x9E3779B9u);
 
         for (int i = 0; i < count; i++)
         {
-            uint h = Hash(seed, (uint)i);
+            ulong h = SplitMix64(baseSeed + (uint)i * 0x9E3779B97F4A7C15UL);
             var pos = new Vector3(
                 NextSigned(ref h) * p.ScatterRangeX * 0.5f,
                 NextSigned(ref h) * p.ScatterRangeY * 0.5f,
@@ -337,7 +337,7 @@ internal static class TilingLayoutEngine
 
         if (ctx.HasJitter)
         {
-            uint h = Hash((uint)p.RandomSeed, (uint)i);
+            ulong h = MixSeed((uint)p.RandomSeed, (uint)i);
             float rx = NextSigned(ref h);
             float ry = NextSigned(ref h);
             float rz = NextSigned(ref h);
@@ -432,7 +432,7 @@ internal static class TilingLayoutEngine
 
             case FieldMoveMode.RandomScatter:
             {
-                uint fh = Hash((uint)p.FieldRandomSeed ^ 0x7F4A7C15u, (uint)i);
+                ulong fh = MixSeed((uint)p.FieldRandomSeed ^ 0x7F4A7C15u, (uint)i);
                 var randDir = new Vector3(NextSigned(ref fh), NextSigned(ref fh), NextSigned(ref fh));
                 var randRot = new Vector3(NextSigned(ref fh), NextSigned(ref fh), NextSigned(ref fh));
                 pos += p.FieldOffset * randDir * w;
@@ -513,7 +513,10 @@ internal static class TilingLayoutEngine
 
             case SourceAssignMode.Random:
                 for (int i = 0; i < total; i++)
-                    slots[i] = start + (int)(Hash((uint)p.SourceSeed ^ 0x517CC1B7u, (uint)i) % (uint)count);
+                {
+                    ulong h = MixSeed((uint)p.SourceSeed ^ 0x517CC1B7u, (uint)i);
+                    slots[i] = start + NextRange(ref h, count);
+                }
                 break;
 
             case SourceAssignMode.FixedCountReplace:
@@ -524,11 +527,10 @@ internal static class TilingLayoutEngine
                 var indices = new int[total];
                 for (int i = 0; i < total; i++) indices[i] = i;
 
-                uint state = Hash((uint)p.SourceSeed ^ 0xA5A5A5A5u, (uint)total);
+                ulong state = MixSeed((uint)p.SourceSeed ^ 0xA5A5A5A5u, (uint)total);
                 for (int i = total - 1; i > 0; i--)
                 {
-                    state = XorShift(state);
-                    int j = (int)(state % (uint)(i + 1));
+                    int j = NextRange(ref state, i + 1);
                     (indices[i], indices[j]) = (indices[j], indices[i]);
                 }
 
@@ -541,28 +543,28 @@ internal static class TilingLayoutEngine
         return slots;
     }
 
-    private static uint Hash(uint seed, uint index)
+    private static ulong MixSeed(uint seed, uint index)
+        => SplitMix64(((ulong)seed << 32) | index);
+
+    private static ulong SplitMix64(ulong z)
     {
-        uint x = seed * 747796405u + index * 2891336453u + 277803737u;
-        x = ((x >> (int)((x >> 28) + 4u)) ^ x) * 277803737u;
-        x ^= x >> 22;
-        return x == 0 ? 1u : x;
+        z += 0x9E3779B97F4A7C15UL;
+        z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
+        z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
+        return z ^ (z >> 31);
     }
 
-    private static uint XorShift(uint x)
+    private static int NextRange(ref ulong state, int bound)
     {
-        if (x == 0) x = 2463534242u;
-        x ^= x << 13;
-        x ^= x >> 17;
-        x ^= x << 5;
-        return x;
+        state = SplitMix64(state);
+        return (int)(((state >> 32) * (ulong)(uint)bound) >> 32);
     }
 
-    private static float NextUnit(ref uint state)
+    private static float NextUnit(ref ulong state)
     {
-        state = XorShift(state);
-        return (state & 0x00FFFFFFu) / 16777216f;
+        state = SplitMix64(state);
+        return (state >> 40) * (1f / 16777216f);
     }
 
-    private static float NextSigned(ref uint state) => NextUnit(ref state) * 2f - 1f;
+    private static float NextSigned(ref ulong state) => NextUnit(ref state) * 2f - 1f;
 }

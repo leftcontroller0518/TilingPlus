@@ -35,7 +35,14 @@ static const float TAU = 6.28318530718f;
 
 float Hash01(float seed, float index, float channel)
 {
-    return frac(sin(seed * 12.9898f + index * 78.233f + channel * 37.719f) * 43758.5453123f);
+    uint s = (uint)(int)round(seed);
+    uint i = (uint)(int)round(index);
+    uint c = (uint)(int)round(channel);
+    uint h = s * 747796405u ^ i * 2891336453u ^ c * 277803737u;
+    h = (h ^ (h >> 16)) * 0x85ebca6bu;
+    h = (h ^ (h >> 13)) * 0xc2b2ae35u;
+    h ^= h >> 16;
+    return (float)(h >> 8) * (1.0f / 16777216.0f);
 }
 
 float3 RotateHue(float3 rgb, float hueTurns)

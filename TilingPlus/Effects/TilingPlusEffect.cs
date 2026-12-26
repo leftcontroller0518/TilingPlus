@@ -46,7 +46,7 @@ public class TilingPlusEffect : VideoEffectBase
     private FieldMoveMode fieldMoveMode = FieldMoveMode.Directional;
 
     private bool useExternalSources = false;
-    private SourceAssignMode sourceAssignMode = SourceAssignMode.Random;
+    private SourceAssignMode sourceAssignMode = SourceAssignMode.FixedCountReplace;
     private EmptySlotBehavior emptySlotBehavior = EmptySlotBehavior.Blank;
 
     public override string Label => "敷き詰めプラス";
@@ -599,17 +599,17 @@ public class TilingPlusEffect : VideoEffectBase
         set => Set(ref sourceAssignMode, value);
     }
 
-    [Display(GroupName = "6. 外部ソース連携", Name = "先頭スロット番号", Description = "参照を開始するソーススロット番号です。例：0から2個ならスロット0と1を使用します。")]
+    [Display(GroupName = "6. 外部ソース連携", Name = "先頭スロット番号", Description = "参照を開始するソーススロット番号です。例：1から2個ならスロット1と2を使用します。")]
     [AnimationSlider("F0", "番", 0, 20)]
     [ShowPropertyEditorWhen(nameof(UseExternalSources), true)]
-    public Animation SourceStartSlot { get; } = new(0, 0, 99);
+    public Animation SourceStartSlot { get; } = new(1, 0, 99);
 
     [Display(GroupName = "6. 外部ソース連携", Name = "参照スロット数", Description = "先頭スロットから連続して参照するスロットの個数です。")]
     [AnimationSlider("F0", "個", 1, 20)]
     [ShowPropertyEditorWhen(nameof(UseExternalSources), true)]
-    public Animation SourceSlotCount { get; } = new(2, 1, 50);
+    public Animation SourceSlotCount { get; } = new(1, 1, 50);
 
-    [Display(GroupName = "6. 外部ソース連携", Name = "置換個数", Description = "「指定個数をランダム置換」時に、全体の中から外部ソースへ差し替える個数です。")]
+    [Display(GroupName = "6. 外部ソース連携", Name = "置換個数", Description = "全体の中から外部ソースへ差し替える個数です（※「割り当て方式」が「指定個数をランダム置換」のときに有効）。")]
     [AnimationSlider("F0", "個", 0, 100)]
     [ShowPropertyEditorWhen(nameof(UseExternalSources), true)]
     public Animation ReplaceCount { get; } = new(3, 0, 400);
